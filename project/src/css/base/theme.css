@@ -1,0 +1,354 @@
+
+html.light-theme,
+body.light-theme {
+    background: white;
+    color: #000;
+}
+
+.light-theme .landing-page {
+    background: white;
+}
+
+.light-theme .landing-content h1 {
+    color: #000;
+}
+
+.light-theme .hero-title {
+    color: #000;
+}
+
+.light-theme .hero-description {
+    color: #666;
+}
+
+.light-theme #sign-up-btn {
+    background: black;
+    color: white;
+    border-color: #333;
+}
+
+.light-theme #sign-up-btn:hover {
+    background: white;
+    color: black;
+}
+
+
+
+
+html.light-theme.nav-hovered body #sign-up-btn:hover,
+body.light-theme.nav-hovered #sign-up-btn:hover,
+body.light-theme.nav-hovered .btn-primary#sign-up-btn:hover {
+    background: white !important;
+    background-image: none !important;
+    color: black !important;
+    border-color: #333 !important;
+}
+
+body.light-theme.nav-hovered #sign-up-btn {
+    background: white;
+    color: black;
+    border-color: #333;
+}
+
+
+
+
+body.light-theme.nav-hovered #sign-up-btn:hover,
+body.light-theme.nav-hovered .landing-page:has(#sign-up-btn:hover) #sign-up-btn,
+.light-theme body.nav-hovered #sign-up-btn:hover,
+body.light-theme.nav-hovered .landing-content:has(h1:hover) #sign-up-btn {
+    background: white !important;
+    background-image: none !important;
+    color: black !important;
+    border-color: #333 !important;
+}
+
+.light-theme .box {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .box-title {
+    color: #000;
+}
+
+.light-theme .box-description {
+    color: #666;
+}
+
+.light-theme .box-button {
+    background: white;
+    color: #000;
+    border-color: #ccc;
+}
+
+.light-theme .box-button:hover:not(.selected) {
+    border-color: #999;
+}
+
+.light-theme .nav-title {
+    color: #000;
+}
+
+.light-theme .nav-link {
+    color: #000;
+}
+
+.light-theme .nav-link.active {
+    border-bottom-color: #000;
+}
+
+.light-theme .nav-hover-text {
+    color: #000;
+}
+
+.light-theme .nav-hover-text.visible {
+    color: #000;
+}
+
+.light-theme .inbox-chat-message {
+    background: white;
+    border-color: #ccc;
+    color: #000;
+}
+
+.light-theme .inbox-chat-message.sent {
+    background: #e0e0e0;
+}
+
+.light-theme .inbox-chat-input {
+    background: white;
+    border-color: #ccc;
+    color: #000;
+}
+
+.light-theme .inbox-chat-input::placeholder {
+    color: #999;
+}
+
+.light-theme .box-content-view {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chats-box {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chat-display {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chat-box {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chat-box:hover {
+    border-color: #999;
+}
+
+.light-theme .inbox-chat-box.selected {
+    border-color: #000;
+}
+
+.light-theme .inbox-chat-user {
+    color: #000;
+}
+
+.light-theme .inbox-chat-empty {
+    color: #999;
+}
+
+.light-theme .inbox-chat-header {
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chat-header .inbox-chat-user {
+    color: #000;
+}
+
+.light-theme .inbox-chat-user-small {
+    color: #666;
+}
+
+.light-theme .contact-request-box {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .contact-request-title {
+    color: #000;
+}
+
+.light-theme .contact-request-description {
+    color: #666;
+}
+
+.light-theme .contact-requests-list-box {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .contact-request-empty {
+    color: #999;
+}
+
+.light-theme .contact-request-item {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .contact-request-string {
+    color: #000;
+}
+
+.light-theme .contact-request-btn {
+    color: #000;
+}
+
+.light-theme .contact-request-btn:hover {
+    color: #333;
+}
+
+.light-theme .contacts-identifier-input {
+    background: white;
+    color: #999;
+    border-color: #ccc;
+}
+
+.light-theme .contacts-identifier-input:focus {
+    background: white;
+    border-color: #999;
+}
+
+.light-theme .contacts-copy-btn {
+    color: #000;
+}
+
+.light-theme .contacts-copy-btn:hover {
+    color: #333;
+}
+
+.light-theme .contacts-contact-input {
+    background: white;
+    color: #999;
+    border-color: #ccc;
+}
+
+.light-theme .contacts-contact-input:focus {
+    background: white;
+    border-color: #999;
+}
+
+.light-theme .contacts-contact-input::placeholder {
+    color: #999;
+}
+
+.light-theme .contacts-send-arrow {
+    color: #000;
+}
+
+.light-theme .contacts-send-arrow:hover {
+    color: #333;
+}
+
+.light-theme .inbox-chat-messages-container {
+    background: white;
+}
+
+.light-theme .inbox-chat-input-container {
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chat-upload-btn {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chat-upload-btn:hover {
+    border-color: #999;
+}
+
+.light-theme .inbox-chat-upload-btn .plus-icon {
+    fill: #000;
+}
+
+.light-theme .inbox-chat-upload-btn:hover .plus-icon {
+    fill: #333;
+}
+
+.light-theme .inbox-chat-send-btn {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chat-send-btn:hover {
+    border-color: #999;
+}
+
+.light-theme .inbox-chat-send-btn .arrow-icon {
+    fill: #000;
+}
+
+.light-theme .inbox-chat-send-btn:hover .arrow-icon {
+    fill: #333;
+}
+
+.light-theme .inbox-chat-file-download {
+    background: #e0e0e0;
+    border-color: #ccc;
+    color: #000;
+}
+
+.light-theme .inbox-chat-file-download:hover {
+    background: #d0d0d0;
+    border-color: #999;
+}
+
+.light-theme .inbox-chat-file-size {
+    color: #666;
+}
+
+.light-theme .inbox-chat-typing-indicator {
+    background: white;
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chat-typing-indicator span {
+    background: #999;
+}
+
+.light-theme .inbox-chat-loading-spinner {
+    border-color: #ccc;
+    border-top-color: #000;
+}
+
+.light-theme .inbox-chat-loading-text {
+    color: #999;
+}
+
+.light-theme .inbox-chat-reload-btn,
+.light-theme .inbox-chat-delete-btn {
+    background: transparent;
+    border-color: #ccc;
+}
+
+.light-theme .inbox-chat-reload-btn:hover,
+.light-theme .inbox-chat-delete-btn:hover {
+    background: #f0f0f0;
+    border-color: #999;
+}
+
+.light-theme .inbox-chat-reload-btn .reload-icon,
+.light-theme .inbox-chat-delete-btn .delete-icon {
+    fill: #666;
+}
+
+.light-theme .inbox-chat-reload-btn:hover .reload-icon,
+.light-theme .inbox-chat-delete-btn:hover .delete-icon {
+    fill: #000;
+}
+

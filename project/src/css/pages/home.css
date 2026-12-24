@@ -1,0 +1,57 @@
+#main-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 25px;
+    min-height: 0;
+}
+
+.hero-section {
+    flex: 1;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.hero-title {
+    color: #fff;
+    font-size: 4.5em;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.hero-description {
+    color: #ccc;
+    font-size: 1.5em;
+    margin: 0;
+    transition: color 0.2s;
+}
+
+body.nav-hovered .hero-title {
+    color: #000;
+}
+
+body.nav-hovered .hero-description {
+    color: #666;
+}
+
+body.light-theme.nav-hovered .hero-title {
+    color: #fff;
+}
+
+body.light-theme.nav-hovered .hero-description {
+    color: #ccc;
+}
+
+
+.boxes-section {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 0;
+    width: 100%;
+}
+

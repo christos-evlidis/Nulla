@@ -1,0 +1,149 @@
+.container {
+    max-width: none;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin: 0 auto;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+#page-mount {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.container:has(#has-account) {
+    max-width: none;
+    width: 100%;
+    border-radius: 0;
+}
+
+.container.hidden {
+    display: none;
+}
+
+.view {
+    padding: 0;
+    min-height: 500px;
+    color: #fff;
+}
+
+#has-account {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.main-content {
+    padding-top: 30px;
+}
+
+
+.box {
+    flex: 1;
+    min-height: 150px;
+    background: #0a0a0a;
+    border: 1px solid #333;
+    transition: background-color 0.2s, border-color 0.2s;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: visible;
+}
+
+
+
+
+body.nav-hovered .box {
+    background: white;
+    border-color: #ccc;
+}
+
+body.light-theme.nav-hovered .box {
+    background: #0e0e0e;
+    border-color: #333;
+}
+
+.box-title {
+    color: #fff;
+    font-size: 1.4em;
+    font-weight: 600;
+    margin: 0;
+    transition: color 0.2s;
+}
+
+body.nav-hovered .box-title {
+    color: #000;
+}
+
+body.light-theme.nav-hovered .box-title {
+    color: #fff;
+}
+
+.box-description {
+    color: #ccc;
+    font-size: 0.95em;
+    line-height: 1.5;
+    margin: 0;
+    transition: color 0.2s;
+}
+
+body.nav-hovered .box-description {
+    color: #666;
+}
+
+body.light-theme.nav-hovered .box-description {
+    color: #ccc;
+}
+
+.box-buttons-container {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    
+    overflow: visible;
+}
+
+.box-buttons-container .box-button {
+    width: auto;
+    flex: 1;
+}
+
+.box-content-view {
+    padding: 20px;
+    background: #0e0e0e;
+    border: 1px solid #333;
+    min-height: 200px;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+
+.box-content-view.hidden {
+    display: none;
+}
+
+
+.view.hidden {
+    display: none;
+}
+
+
+
+.view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #444;
+}
+
+.view-header h1 {
+    color: #667eea;
+    font-size: 2em;
+}
+
+

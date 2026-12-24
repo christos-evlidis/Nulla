@@ -23,99 +23,37 @@ function getOtherUserIdFromChatId(chatId, currentUserId) {
     return parts[0] || null;
 }
 
-const landingPage = document.getElementById('landing-page');
-const container = document.querySelector('.container');
-const signUpBtn = document.getElementById('sign-up-btn');
+// Dynamic DOM lookups are used per-route since pages/*.html are mounted by router.js
+const noAccountDiv = null;
+const hasAccountDiv = null;
+const createAccountBtn = null;
+const copyContactBtn = null;
+const backToContactsBtn = null;
 
-const mainView = document.getElementById('main-view');
-const contactsView = document.getElementById('contacts-view');
-const chatView = document.getElementById('chat-view');
-const settingsView = document.getElementById('settings-view');
-const contactsIdentifier = document.getElementById('contacts-identifier');
-const contactsCopyBtn = document.getElementById('contacts-copy-btn');
-const contactsContactInput = document.getElementById('contacts-contact-input');
-const contactsSendBtn = document.getElementById('contacts-send-btn');
+const contactStringInput = null;
+const sendRequestBtn = null;
+const incomingRequestsList = null;
+const chatsList = null;
 
-const noAccountDiv = document.getElementById('no-account');
-const hasAccountDiv = document.getElementById('has-account');
-const createAccountBtn = document.getElementById('create-account-btn');
-const copyContactBtn = document.getElementById('copy-contact-btn');
-const backToContactsBtn = document.getElementById('back-to-contacts-btn');
+const chatTitle = null;
+const messagesList = null;
+const messageInput = null;
+const sendMessageBtn = null;
 
-const contactStringInput = document.getElementById('contact-string-input');
-const sendRequestBtn = document.getElementById('send-request-btn');
-const incomingRequestsList = document.getElementById('incoming-requests-list');
-const chatsList = document.getElementById('chats-list');
+const exportAccountBtn = null;
+const importAccountBtn = null;
 
-const chatTitle = document.getElementById('chat-title');
-const messagesList = document.getElementById('messages-list');
-const messageInput = document.getElementById('message-input');
-const sendMessageBtn = document.getElementById('send-message-btn');
-
-
-
-const titleHoverText = document.getElementById('title-hover-text');
-const thirdHoverText = document.getElementById('third-hover-text');
-const signUpTitle = document.querySelector('.landing-content h1');
-const navTitleHoverText = document.getElementById('nav-title-hover-text');
-const navTitle = document.querySelector('.nav-title');
-const logoutLink = document.getElementById('logout-link');
-const logoutTooltip = document.getElementById('logout-tooltip');
-const exportSeedBtn = document.getElementById('export-seed-btn');
-const mainExportSeedBtn = document.getElementById('main-export-seed-btn');
-const exportAccountBtn = document.getElementById('export-account-btn');
-const importAccountBtn = document.getElementById('import-account-btn');
-const landingImportSeedBtn = document.getElementById('landing-import-seed-btn');
-const deleteMyDataBtn = document.getElementById('delete-my-data-btn');
-
-
-
-
-
-function showView(viewName) {
-
-    mainView.classList.add('hidden');
-    contactsView.classList.add('hidden');
-    chatView.classList.add('hidden');
-    if (settingsView) settingsView.classList.add('hidden');
-    
-
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.classList.remove('active');
-    });
-    
-
+async function showView(viewName) {
     currentView = viewName;
-    switch (viewName) {
-        case 'main':
-            mainView.classList.remove('hidden');
-            document.querySelector('.nav-link[data-view="main"]')?.classList.add('active');
-            loadMainView();
-            break;
-        case 'contacts':
-            contactsView.classList.remove('hidden');
-            document.querySelector('.nav-link[data-view="contacts"]')?.classList.add('active');
-
-            loadContactsView();
-
-            const inboxView = document.getElementById('inbox-view');
-            const contactRequestsView = document.getElementById('contact-requests-view');
-            if (inboxView && !inboxView.classList.contains('hidden')) {
-                loadInboxChats();
-            } else if (contactRequestsView && !contactRequestsView.classList.contains('hidden')) {
-                loadContactRequests();
-            }
-            break;
-        case 'settings':
-            if (settingsView) {
-                settingsView.classList.remove('hidden');
-                document.querySelector('.nav-link[data-view="settings"]')?.classList.add('active');
-                loadSettingsView();
-            }
-            break;
-        case 'chat':
-            chatView.classList.remove('hidden');
-            break;
+    if (!window.router) return;
+    if (viewName === 'main') {
+        await window.router.navigate('/home');
+    } else if (viewName === 'contacts') {
+        await window.router.navigate('/contacts');
+    } else if (viewName === 'settings') {
+        await window.router.navigate('/settings');
+    } else if (viewName === 'landing') {
+        await window.router.navigate('/');
     }
 }
 
@@ -146,19 +84,15 @@ async function restoreAccountKeys(accountData) {
 
 
 async function loadLandingPage() {
-
+    const signUpBtn = document.getElementById('sign-up-btn');
     try {
         const hasAccount = await storage.hasAccount();
         if (signUpBtn) {
-            if (hasAccount) {
-                signUpBtn.textContent = 'continue as';
-            } else {
-                signUpBtn.textContent = 'sign up';
-            }
+            signUpBtn.textContent = hasAccount ? 'Continue As' : 'Sign Up';
         }
     } catch (error) {
         if (signUpBtn) {
-            signUpBtn.textContent = 'sign up';
+            signUpBtn.textContent = 'Sign Up';
         }
     }
 }
@@ -200,42 +134,30 @@ async function loadAccountView() {
 
 
 async function handleSignUp() {
-
-    landingPage.classList.add('hidden');
-    container.classList.remove('hidden');
-    
-
     const hasAccount = await storage.hasAccount();
-    
     if (hasAccount) {
-
         await handleContinueAs();
     } else {
-
         await handleCreateAccount();
     }
 }
 
 
 async function handleContinueAs() {
-
-    landingPage.classList.add('hidden');
-    container.classList.remove('hidden');
-    
-
-    await loadMainView();
-    
+    const accountData = await storage.getAccount();
+    if (accountData) {
+        storage.currentAccount = await restoreAccountKeys(accountData);
+    }
 
     try {
         if (!api.sessionToken || isTokenExpired(api.sessionToken)) {
             await api.authenticate();
         }
-
         ws.connectWebSocket();
     } catch (error) {
     }
-    
-    showView('main');
+
+    await showView('main');
 }
 
 
@@ -361,13 +283,11 @@ async function handleCopyContact() {
 
 
 async function loadContactsView() {
-
+    const contactsIdentifier = document.getElementById('contacts-identifier');
     const account = storage.currentAccount || await storage.getAccount();
     if (account && contactsIdentifier) {
         contactsIdentifier.value = account.userId;
     }
-    
-
 
     renderIncomingRequests([]);
     renderChats([]);
@@ -382,7 +302,7 @@ async function loadInboxChats() {
         const chats = await api.getChats();
         if (chats && Array.isArray(chats)) {
             if (chats.length === 0) {
-                inboxChatsList.innerHTML = '<p class="inbox-chat-empty">No active chats</p>';
+                inboxChatsList.innerHTML = '<p class="inbox-chat-empty">No contacts yet</p>';
             } else {
                 inboxChatsList.innerHTML = '';
                 
@@ -405,10 +325,10 @@ return;
                 });
             }
         } else {
-            inboxChatsList.innerHTML = '<p class="inbox-chat-empty">No active chats</p>';
+            inboxChatsList.innerHTML = '<p class="inbox-chat-empty">No contacts yet</p>';
         }
     } catch (error) {
-inboxChatsList.innerHTML = '<p class="inbox-chat-empty">No active chats</p>';
+        inboxChatsList.innerHTML = '<p class="inbox-chat-empty">No contacts yet</p>';
     }
 }
 
@@ -1336,6 +1256,8 @@ async function handleSendRequest() {
 
 
 async function handleContactsSendRequest() {
+    const contactsContactInput = document.getElementById('contacts-contact-input');
+    const contactsSendBtn = document.getElementById('contacts-send-btn');
     const contactString = contactsContactInput?.value.trim();
     
     if (!contactString) {
@@ -2349,6 +2271,9 @@ function escapeHtml(text) {
 
 
 async function handleExportSeed() {
+    const exportSeedBtn = document.getElementById('export-seed-btn');
+    const mainExportSeedBtn = document.getElementById('main-export-seed-btn');
+    const exportAccountBtn = document.getElementById('export-account-btn');
     try {
 
         if (exportSeedBtn) {
@@ -2384,11 +2309,11 @@ async function handleExportSeed() {
             }
             if (mainExportSeedBtn) {
                 mainExportSeedBtn.disabled = false;
-                mainExportSeedBtn.textContent = 'Export seed';
+                mainExportSeedBtn.textContent = 'Export Seed';
             }
             if (exportAccountBtn) {
                 exportAccountBtn.disabled = false;
-                exportAccountBtn.textContent = 'Export account';
+                exportAccountBtn.textContent = 'Export Account';
             }
 
         return;
@@ -2443,20 +2368,23 @@ async function handleImportAccount() {
         fileInput.style.display = 'none';
         
 
-        const file = await new Promise((resolve, reject) => {
+        const file = await new Promise((resolve) => {
             fileInput.onchange = (e) => {
-                const file = e.target.files[0];
-                if (file) {
-                    resolve(file);
-                } else {
-                    reject(new Error('No file selected'));
-                }
+                resolve(e.target.files[0] || null);
             };
             fileInput.oncancel = () => {
-                reject(new Error('File selection cancelled'));
+                resolve(null);
             };
             fileInput.click();
         });
+
+        if (!file) {
+            if (importAccountBtn) {
+                importAccountBtn.disabled = false;
+                importAccountBtn.textContent = 'Import account';
+            }
+            return;
+        }
         
 
         if (importAccountBtn) {
@@ -2594,18 +2522,11 @@ async function handleDeleteMyData() {
         if (typeof api !== 'undefined') {
             api.sessionToken = null;
         }
-        
 
-        if (container) {
-            container.classList.add('hidden');
+        if (window.router) {
+            await window.router.navigate('/', { replace: true });
         }
-        if (landingPage) {
-            landingPage.classList.remove('hidden');
-        }
-        
 
-        await loadLandingPage();
-        
         alert('All your data has been permanently deleted. Your identity has been reset.');
     } catch (error) {
 alert('An error occurred while deleting your data. Please try again.');
@@ -2614,11 +2535,6 @@ alert('An error occurred while deleting your data. Please try again.');
 
 
 async function handleLogout() {
-
-    if (!confirm('Are you sure you want to logout and delete all local data? If you have not exported your account seed, you will lose access to your account forever.\n\n Continue only if you have exported your account seed.')) {
-        return;
-    }
-    
     try {
 
         if (typeof ws !== 'undefined' && ws.disconnectWebSocket) {
@@ -2639,68 +2555,56 @@ async function handleLogout() {
         if (typeof api !== 'undefined') {
             api.sessionToken = null;
         }
-        
 
-        if (container) {
-            container.classList.add('hidden');
+        if (window.router) {
+            await window.router.navigate('/', { replace: true });
         }
-        if (landingPage) {
-            landingPage.classList.remove('hidden');
-        }
-        
-
-        await loadLandingPage();
-        
-
     } catch (error) {
 }
 }
 
 
 async function init() {
-
     if (typeof storage === 'undefined') {
-return;
-    }
-    
-
-
-    const hasAccount = await storage.hasAccount();
-    const isPastLanding = container && !container.classList.contains('hidden');
-    const isLandingVisible = landingPage && !landingPage.classList.contains('hidden');
-    
-
-    if (hasAccount && isPastLanding && !isLandingVisible) {
-
-        setupEventListeners();
-
         return;
     }
-    
-
-    await new Promise(resolve => setTimeout(resolve, 10));
-    
-
-    await loadLandingPage();
-    
-
-    setupEventListeners();
-    
-
-    setupHoverTyping();
-    
-
-    setupNavTitleHoverTyping();
-    
 
     const savedTheme = storage.getTheme();
-    applyTheme(savedTheme);
-    
+    if (window.ui && typeof window.ui.applyTheme === 'function') {
+        window.ui.applyTheme(savedTheme);
+        window.ui.setupConnectionOverlay();
+    }
 
-    setupLogoutTooltip();
-    
+    if (window.nav && typeof window.nav.setupNav === 'function') {
+        window.nav.setupNav();
+    }
 
-    registerServiceWorker();
+    window.handleAcceptRequest = handleAcceptRequest;
+    window.handleRejectRequest = handleRejectRequest;
+    window.openChat = openChat;
+
+    const requestedPath = window.location.pathname || '/';
+    const hasAccount = await storage.hasAccount();
+
+    if (requestedPath !== '/' && hasAccount) {
+        try {
+            const accountData = await storage.getAccount();
+            if (accountData) {
+                storage.currentAccount = await restoreAccountKeys(accountData);
+            }
+            if (!api.sessionToken || isTokenExpired(api.sessionToken)) {
+                await api.authenticate();
+            }
+            ws.connectWebSocket();
+            await window.router.start(requestedPath);
+            return;
+        } catch (error) {
+            await window.router.start('/');
+            return;
+        }
+    }
+
+    await window.router.start('/');
 }
 
 
@@ -3571,7 +3475,6 @@ window.app.onAutoDeleteConfirmed = async function(message) {
 
 function startApp() {
     if (typeof storage === 'undefined') {
-
         setTimeout(startApp, 10);
         return;
     }
@@ -3579,19 +3482,6 @@ function startApp() {
         document.addEventListener('DOMContentLoaded', init);
     } else {
         init();
-    }
-}
-
-
-function registerServiceWorker() {
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/js/sw.js')
-                .then((registration) => {
-                })
-                .catch((error) => {
-});
-        });
     }
 }
 

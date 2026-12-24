@@ -1,0 +1,45 @@
+<div id="settings-view" class="view">
+    <div class="settings-content">
+        <div class="settings-boxes-section">
+            <div class="box">
+                <h3 class="box-title">Account Settings</h3>
+                <p class="box-description">Export your account to back it up or transfer it to another device. Import an account to restore your data from a backup. If someone gets access to your account seed, they can decrypt your messages and access your data.</p>
+                <div class="settings-buttons-container">
+                    <button class="box-button" id="import-account-btn">Import Account</button>
+                    <button class="box-button" id="export-account-btn">Export Account</button>
+                </div>
+            </div>
+            <div class="box">
+                <h3 class="box-title">Auto-Delete Settings</h3>
+                <p class="box-description">Messages are stored in an encrypted format on the server, allowing you to retrieve them after page reloads. Configure how long messages should be kept before being automatically deleted. Select an option from down below.</p>
+                <div class="settings-auto-delete-container">
+                    <div class="settings-auto-delete-buttons">
+                        <button class="box-button auto-delete-btn selected" data-duration="off">Off</button>
+                        <button class="box-button auto-delete-btn" data-duration="1">1d</button>
+                        <button class="box-button auto-delete-btn" data-duration="7">7d</button>
+                        <button class="box-button auto-delete-btn" data-duration="30">30d</button>
+                        <button class="box-button auto-delete-btn" data-duration="60">60d</button>
+                        <button class="box-button auto-delete-btn" data-duration="90">90d</button>
+                    </div>
+                </div>
+            </div>
+            <div class="box">
+                <h3 class="box-title">Interface Settings</h3>
+                <p class="box-description">Select which theme should be used for the webapp interface. Information like this can fingerprint you and make it easier for third parties to identify you, for maximum anonymity leave this on the default dark theme.</p>
+                <div class="settings-theme-container">
+                    <div class="settings-theme-buttons">
+                        <button class="box-button theme-btn selected" data-theme="dark">Dark Theme</button>
+                        <button class="box-button theme-btn" data-theme="light">Light Theme</button>
+                    </div>
+                </div>
+            </div>
+            <div class="box">
+                <h3 class="box-title">Identity Reset</h3>
+                <p class="box-description">You can permanently delete all information about your account and reset your identity by clicking the button below. This action cannot be undone and will delete all your messages, contacts, and account data.</p>
+                <div class="settings-buttons-container">
+                    <button class="box-button" id="delete-my-data-btn">Delete Myself</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

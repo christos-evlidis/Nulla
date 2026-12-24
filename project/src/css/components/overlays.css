@@ -1,0 +1,36 @@
+.connection-lost-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+}
+
+.connection-lost-overlay.hidden {
+    display: none;
+}
+
+.connection-lost-overlay .box {
+    max-width: 500px;
+    width: 90%;
+    padding: 40px;
+    text-align: center;
+}
+
+.connection-lost-overlay .box-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.connection-lost-overlay .box-description {
+    text-align: center;
+}
+
