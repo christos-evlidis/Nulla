@@ -22,14 +22,24 @@
         }
     };
 
+    const BASE_PATH = window.location.pathname.startsWith('/nulla') ? '/nulla' : '';
+
     const templateCache = new Map();
     let currentRoute = null;
     let currentPageController = null;
 
     function normalizePath(path) {
         if (!path || path === '') return '/';
-        const clean = path.split('?')[0].split('#')[0];
+        let clean = path.split('?')[0].split('#')[0];
+        if (BASE_PATH && clean.startsWith(BASE_PATH)) {
+            clean = clean.slice(BASE_PATH.length) || '/';
+        }
         return ROUTES[clean] ? clean : '/';
+    }
+
+    function toBrowserPath(route) {
+        if (!BASE_PATH) return route;
+        return route === '/' ? BASE_PATH + '/' : BASE_PATH + route;
     }
 
     async function loadTemplate(url) {
@@ -86,10 +96,11 @@
             return;
         }
 
+        const browserPath = toBrowserPath(route);
         if (options.replace) {
-            history.replaceState({ route }, '', route);
-        } else if (window.location.pathname !== route) {
-            history.pushState({ route }, '', route);
+            history.replaceState({ route }, '', browserPath);
+        } else if (window.location.pathname !== browserPath) {
+            history.pushState({ route }, '', browserPath);
         }
 
         await renderRoute(route);
@@ -97,7 +108,7 @@
 
     async function start(initialPath) {
         const route = normalizePath(initialPath || window.location.pathname);
-        history.replaceState({ route }, '', route);
+        history.replaceState({ route }, '', toBrowserPath(route));
         await renderRoute(route);
     }
 
