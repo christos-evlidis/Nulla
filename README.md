@@ -187,15 +187,3 @@ Nulla/
             ├── favicon.ico                                 # Browser tab favicon
             └── icon.png                                    # Touch icon
 ```
-
----
-
-## Running Locally
-
-```bash
-cd project/backend
-pip install -r requirements.txt
-python -B app.py
-```
-
-Open `http://localhost:3000` in your browser.
