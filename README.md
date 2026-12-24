@@ -4,7 +4,7 @@
 
 **An identity-less, end-to-end encrypted communication platform with authenticated ephemeral key exchange and zero-knowledge message relay.**
 
-[![PWA](https://img.shields.io/badge/Client-Web_Crypto_%2B_PWA-4285F4?logo=googlechrome&logoColor=white)](#architecture-overview)
+[![Web App](https://img.shields.io/badge/Client-Web_Crypto_%2B_SPA-4285F4?logo=googlechrome&logoColor=white)](#architecture-overview)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla_ES6%2B-F7DF1E?logo=javascript&logoColor=black)](#project-structure)
 [![Python](https://img.shields.io/badge/Backend-Flask_%2B_WebSockets-3776AB?logo=python&logoColor=white)](#backend-api--database-design)
 [![Security](https://img.shields.io/badge/Encryption-ECDH_%2B_ECDSA_%2B_AES--GCM-0F9D58)](#security--cryptographic-model)
@@ -15,7 +15,7 @@
 
 ## Overview
 
-**Nulla** is a full-stack, identity-less messaging system built with a zero-dependency Web Crypto API frontend paired with a Python/Flask REST and WebSocket relay backend.
+**Nulla** is a full-stack, identity-less messaging web application built with a zero-dependency Web Crypto API frontend paired with a modular Python/Flask REST and WebSocket relay backend.
 
 Designed with **anonymity, zero-knowledge transport, and cryptographic identity** as first-class principles, Nulla eliminates usernames, emails, phone numbers, and user profiles. Accounts are defined purely by locally generated `ECDSA` (`P-256`) and `ECDH` (`P-256`) key pairs stored in IndexedDB. All contact handshakes, session key derivations (`HKDF-SHA256`), and message/file encryptions (`AES-256-GCM`) occur **entirely on the client**, ensuring the server never has access to private keys, session keys, or plaintext content.
 
@@ -33,38 +33,39 @@ Designed with **anonymity, zero-knowledge transport, and cryptographic identity*
 
 ## Architecture Overview
 
-The system is divided into isolated client storage/crypto layers and a real-time stateless relay server:
+The system is divided into an isolated client-side SPA/crypto layer and a modular real-time relay server:
 
 ```mermaid
 flowchart LR
-    subgraph Client ["Browser Client (Web App / PWA)"]
-        UI["Application UI<br/>(Views, Inbox & Settings)"]
+    subgraph Client ["Browser Client (Vanilla SPA)"]
+        Router["SPA Router<br/>(History API + Static Pages)"]
+        UI["Application UI<br/>(Landing, Home, Contacts & Settings)"]
         Crypto["Web Crypto Engine<br/>(ECDSA, ECDH, HKDF, AES-GCM)"]
         IDB[("IndexedDB<br/>(Keys, Sessions, Nonces & Cache)")]
-        SW["Service Worker<br/>(Offline Asset Cache)"]
     end
 
     subgraph Server ["Relay Backend (Python / Flask / Gevent)"]
         API["REST API (/api)<br/>+ Challenge-Response Auth"]
-        WS["WebSocket Hub (/ws)<br/>+ Redis Pub/Sub Presence"]
-        DB[("SQLite / SQLAlchemy<br/>(Public Keys & Ciphertext)")]
+        WS["WebSocket Hub (/ws)<br/>+ In-Memory Presence"]
+        DB[("SQLite (sqlite3)<br/>(Public Keys & Ciphertext)")]
     end
 
+    Router -->|"Mount Static HTML"| UI
     UI <-->|"Encrypt / Decrypt / Sign"| Crypto
     UI <-->|"Persist Identity & State"| IDB
     Crypto <-->|"Nonce Counters & Keys"| IDB
     UI <-->|"ECDSA Auth & Ciphertext Fetch"| API
     UI <-->|"DH Handshake & Live Ciphertext"| WS
-    API <-->|"Read / Write Metadata"| DB
+    API <-->|"Parameterized SQL"| DB
     WS <-->|"Store Ciphertext & Route Events"| DB
 ```
 
 ### Engineering Highlights
 
-- **Zero-Knowledge Challenge-Response Authentication:** Instead of passwords, `/api/auth/challenge` issues a time-bound cryptographic nonce that the client signs with its private `ECDSA` key; `/api/auth/verify` validates the signature against the registered public JWK and issues a short-lived `HS256` JWT.
-- **Multi-Worker WebSocket Presence (`project/backend/app.py`):** Uses `gevent` monkey-patching and `flask-sock` for concurrent HTTP + WebSocket handling, with optional Redis Pub/Sub (`nulla:online_users` and `nulla:ws:user:*`) to route real-time handshakes and messages across multiple Gunicorn worker instances.
+- **Zero-Knowledge Challenge-Response Authentication:** Instead of passwords, `/api/auth/challenge` issues a time-bound cryptographic nonce that the client signs with its private `ECDSA` key; `/api/auth/verify` validates the signature against the registered public JWK and issues a 24-hour `HS256` JWT.
+- **No-Reload Client-Side Routing (`project/src/js/core/router.js`):** Uses the History API (`pushState` / `popstate`) to load and cache plain static HTML route files (`/`, `/home`, `/contacts`, `/settings`) into the persistent app shell without reloading the page or dropping the active WebSocket connection.
+- **Lightweight Modular Backend (`project/backend/`):** Uses `gevent` monkey-patching and `flask-sock` for concurrent HTTP + WebSocket handling, Flask Blueprints for clean route separation, and Python's built-in `sqlite3` directly with parameterized queries and foreign-key cascades.
 - **Non-Blocking UI Decryption Pipeline:** Batches and yields message and binary attachment decryption across animation frames (`requestAnimationFrame`) while caching decrypted payloads in IndexedDB (`decryptedMessages`) for instant chat switching.
-- **1:1 Unbundled Build Toolchain (`.pmgr/build.js`):** Mirrors `project/src` into `.pmgr/dist` while resolving `@/` aliases and bundling static dependencies without obfuscating client-side cryptographic code.
 
 ---
 
@@ -108,13 +109,13 @@ flowchart LR
 - **Authenticated DH Handshake:** `dh_init`, `dh_response`, `dh_finish` (relays ephemeral/static ECDH public keys, nonces, and ECDSA signatures)
 - **Messaging & Ephemeral Events:** `send_message`, `new_message`, `message_sent`, `typing`, `chat_deleted`, `user_deleted`
 
-### Database Schema (SQLite / SQLAlchemy)
+### Database Schema (SQLite via `sqlite3`)
 
-- **`users`**: `userId (PK)`, `signPublicKeyJwk (TEXT)`, `dhPublicKeyJwk (TEXT)`, `createdAt (DATETIME)`
-- **`contact_requests`**: `requestId (PK)`, `fromUserId (FK)`, `toUserId (FK)`, `status (TEXT)`, `createdAt (DATETIME)`, `respondedAt (DATETIME)`
-- **`chats`**: `chatId (PK)`, `userA (FK)`, `userB (FK)`, `createdAt (DATETIME)`
-- **`messages`**: `msgId (PK)`, `chatId (FK, INDEX)`, `sessionId (TEXT, INDEX)`, `senderId (FK)`, `timestamp (DATETIME, INDEX)`, `ciphertext (TEXT)`, `iv (TEXT)`, `ciphertext_len (INT)`, `isFile (BOOL)`, `encryptedMetadata (TEXT)`, `encryptedMetadataIv (TEXT)`
-- **`nonces`**: `nonce (PK)`, `userId (FK, INDEX)`, `expiresAt (BIGINT, INDEX)`, `createdAt (BIGINT)`
+- **`users`**: `userId (PK)`, `signPublicKeyJwk (TEXT)`, `dhPublicKeyJwk (TEXT)`, `createdAt (TEXT)`
+- **`contact_requests`**: `requestId (PK)`, `fromUserId (FK)`, `toUserId (FK)`, `status (TEXT)`, `createdAt (TEXT)`, `respondedAt (TEXT)`
+- **`chats`**: `chatId (PK)`, `userA (FK)`, `userB (FK)`, `createdAt (TEXT)`
+- **`messages`**: `msgId (PK)`, `chatId (FK, INDEX)`, `sessionId (TEXT, INDEX)`, `senderId (FK)`, `timestamp (TEXT, INDEX)`, `ciphertext (TEXT)`, `iv (TEXT)`, `ciphertext_len (INTEGER)`, `isFile (INTEGER)`, `encryptedMetadata (TEXT)`, `encryptedMetadataIv (TEXT)`
+- **`nonces`**: `nonce (PK)`, `userId (FK, INDEX)`, `expiresAt (INTEGER, INDEX)`, `createdAt (INTEGER)`
 
 ---
 
@@ -124,35 +125,77 @@ flowchart LR
 Nulla/
 ├── .gitignore                                              # Ignored build artifacts, virtualenvs, local DBs, and .nulla backups
 ├── README.md                                               # Project documentation and architectural reference
-├── .pmgr/                                                  # Build and bundling toolchain (Bun / Vite / esbuild)
-│   ├── build.js                                            # 1:1 source mirror builder and static dependency bundler
-│   ├── bun.lock                                            # Deterministic Bun dependency lockfile
-│   ├── package.json                                        # Frontend build scripts and package dependencies
-│   └── vite.config.js                                      # Vite dev server and asset bundling configuration
 └── project/                                                # Core application workspace
-    ├── backend/                                            # Python Flask REST & WebSocket relay backend
-    │   ├── app.py                                          # Flask app, SQLAlchemy models, REST endpoints, and /ws hub
-    │   └── requirements.txt                                # Python backend dependencies (Flask, Gevent, Cryptography, PyJWT)
-    └── src/                                                # Client web application source code (PWA)
-        ├── css/                                            # Application stylesheets
-        │   └── main.css                                    # Dark/light theme tokens, layout grid, inbox, and modal styles
-        ├── html/                                           # Application markup
-        │   └── index.html                                  # Single-page app shell (landing, home, contacts, inbox, settings)
-        ├── icons/                                          # PWA and browser branding assets
-        │   ├── apple-touch-icon.png                        # iOS home screen touch icon
-        │   ├── favicon-96x96.png                           # Standard 96x96 browser tab favicon
-        │   ├── favicon.ico                                 # Legacy multi-resolution ICO favicon
-        │   ├── favicon.svg                                 # Scalable vector browser favicon
-        │   ├── site.webmanifest                            # Web app manifest metadata for icon discovery
-        │   ├── web-app-manifest-192x192.png                # 192x192 Android / PWA install icon
-        │   └── web-app-manifest-512x512.png                # 512x512 PWA splash screen and store icon
-        ├── js/                                             # Modular client-side application logic
-        │   ├── api.js                                      # REST client with automatic ECDSA challenge-response JWT auth
-        │   ├── app.js                                      # UI view controller, DH handshake orchestrator, and chat renderer
-        │   ├── crypto.js                                   # Web Crypto API wrapper (ECDSA, ECDH, HKDF, AES-GCM, PBKDF2)
-        │   ├── storage.js                                  # IndexedDB persistence layer and .nulla backup import/export
-        │   ├── sw.js                                       # Service Worker for offline PWA shell caching
-        │   └── ws.js                                       # WebSocket client with exponential backoff reconnection
-        └── manifest/                                       # Progressive Web App configuration
-            └── manifest.json                               # Standalone display rules, theme colors, and PWA icon mappings
+    ├── backend/                                            # Modular Python Flask REST & WebSocket relay backend
+    │   ├── app.py                                          # Entry point (Gevent patch, Flask app, Blueprints, WebSocket init)
+    │   ├── config.py                                       # Environment paths, SQLite DB path, JWT and frontend settings
+    │   ├── db.py                                           # Built-in sqlite3 connection helper and schema initialization
+    │   ├── extensions.py                                   # Shared Flask-Sock instance
+    │   ├── requirements.txt                                # Python dependencies (Flask, Flask-CORS, flask-sock, PyJWT, cryptography, gevent)
+    │   ├── routes/                                         # Flask Blueprints
+    │   │   ├── account.py                                  # /api/account/delete
+    │   │   ├── auth.py                                     # /api/register, /api/auth/challenge, /api/auth/verify
+    │   │   ├── chats.py                                    # /api/chats/* (list, establish, messages, delete)
+    │   │   ├── contacts.py                                 # /api/contacts/* (request, incoming, outgoing, accept, reject)
+    │   │   └── spa.py                                      # SPA fallback (/, /home, /contacts, /settings) & static file serving
+    │   ├── utils/                                          # Backend helpers
+    │   │   ├── auth.py                                     # JWT verification, @require_auth decorator, ECDSA signature verification
+    │   │   ├── cleanup.py                                  # Periodic cleanup of expired nonces and old messages
+    │   │   └── helpers.py                                  # Chat ID helpers and chat establishment logic
+    │   └── ws/                                             # WebSocket layer
+    │       ├── handlers.py                                 # /ws connection loop, DH handshake relay, live messaging & typing
+    │       └── presence.py                                 # In-memory active WebSocket connection map
+    └── src/                                                # Modular client web application (Vanilla SPA)
+        ├── html/                                           # App shell and plain static route pages
+        │   ├── index.html                                  # Persistent app shell (head, navbar, overlays, mount points)
+        │   └── pages/
+        │       ├── landing.html                            # Route: /          (Sign Up / Import Seed)
+        │       ├── home.html                               # Route: /home      (Welcome & overview cards)
+        │       ├── contacts.html                           # Route: /contacts  (Contact string, Add Contact, Inbox & Requests)
+        │       └── settings.html                           # Route: /settings  (Account backup, Auto-Delete, Theme, Identity Reset)
+        ├── css/                                            # Modular stylesheets
+        │   ├── base/
+        │   │   ├── reset.css                               # Global resets, typography, .hidden, mobile notice
+        │   │   └── theme.css                               # Light theme overrides
+        │   ├── components/
+        │   │   ├── boxes.css                               # Full-height container, card boxes, content views
+        │   │   ├── buttons.css                             # Shared button styles and border glow effects
+        │   │   ├── nav.css                                 # Navigation bar and title hover subtitle
+        │   │   └── overlays.css                            # Connection-lost overlay
+        │   └── pages/
+        │       ├── landing.css                             # Landing page layout and hover text
+        │       ├── home.css                                # Home hero and bottom-aligned 3-card row
+        │       ├── contacts.css                            # Contacts grid, Inbox, chat messages, file uploads, requests
+        │       └── settings.css                            # Settings grid and option buttons
+        ├── js/                                             # Modular client-side JavaScript
+        │   ├── core/
+        │   │   ├── api.js                                  # REST client with automatic ECDSA challenge-response JWT auth
+        │   │   ├── app.js                                  # Core app state, DH handshake orchestrator, messaging & account logic
+        │   │   ├── crypto.js                               # Web Crypto API wrapper (ECDSA, ECDH, HKDF, AES-GCM, PBKDF2)
+        │   │   ├── router.js                               # History API SPA router with static HTML template caching
+        │   │   ├── storage.js                              # IndexedDB persistence layer and .nulla backup import/export
+        │   │   └── ws.js                                   # Persistent WebSocket client with exponential backoff reconnection
+        │   ├── shared/
+        │   │   ├── nav.js                                  # Navbar route links, active state, title hover typing, logout
+        │   │   └── ui.js                                   # Theme helper, typing animation, HTML escaping, file size formatting
+        │   └── pages/
+        │       ├── landing.js                              # Landing route controller
+        │       ├── home.js                                 # Home route controller
+        │       ├── contacts.js                             # Contacts, Inbox & Requests route controller
+        │       └── settings.js                             # Settings route controller
+        └── icons/                                          # Web branding assets
+            ├── favicon.ico                                 # Browser tab favicon
+            └── icon.png                                    # Touch icon
 ```
+
+---
+
+## Running Locally
+
+```bash
+cd project/backend
+pip install -r requirements.txt
+python -B app.py
+```
+
+Open `http://localhost:3000` in your browser.
